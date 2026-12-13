@@ -4,6 +4,8 @@ package com.automation.selenium.interview.java;
 // TestNG assertion
 import static org.testng.Assert.assertEquals;
 
+// Descending order for the stream cross-check (never "b - a": it can overflow)
+import java.util.Comparator;
 // "Maybe an int": empty when there is no second-highest value
 import java.util.OptionalInt;
 // Streams over int arrays
@@ -67,7 +69,27 @@ public class SecondHighestNumberTest {
 		// The same answer as the stream version: distinct, sort descending, skip one
 		int[] sample = { 4, 9, 9, 7, 1 };
 		assertEquals(secondHighest(sample),
-				IntStream.of(sample).boxed().distinct().sorted((a, b) -> b - a).skip(1).mapToInt(Integer::intValue).findFirst());
+				IntStream.of(sample).boxed().distinct().sorted(Comparator.reverseOrder()).skip(1).mapToInt(Integer::intValue).findFirst());
+	}
+
+	/**
+	 * Extreme int values. {@code Integer.MIN_VALUE} is a real answer here, not
+	 * "unset", because the sentinel is a {@code long}. A comparator written as
+	 * {@code (a, b) -> b - a} would overflow on these values and sort them wrongly.
+	 */
+	@Test(description = "Java: second-highest number with Integer.MIN_VALUE and MAX_VALUE")
+	public void handlesExtremeValues() {
+		// The smallest int can be the second highest
+		assertEquals(secondHighest(new int[] { Integer.MIN_VALUE, Integer.MAX_VALUE }), OptionalInt.of(Integer.MIN_VALUE));
+		// Only the smallest int, twice: still no second value
+		assertEquals(secondHighest(new int[] { Integer.MIN_VALUE, Integer.MIN_VALUE }), OptionalInt.empty());
+		// Both ends of the range plus duplicates; the stream cross-check must agree
+		int[] extremes = { Integer.MAX_VALUE, -1, Integer.MIN_VALUE, Integer.MAX_VALUE, 1 };
+		assertEquals(secondHighest(extremes), OptionalInt.of(1));
+		assertEquals(secondHighest(extremes),
+				IntStream.of(extremes).boxed().distinct().sorted(Comparator.reverseOrder()).skip(1).mapToInt(Integer::intValue).findFirst());
+		// Why "b - a" is wrong: MIN_VALUE - 1 overflows to MAX_VALUE, so 1 would sort before MIN_VALUE in "descending" order
+		assertEquals(Integer.signum(Integer.MIN_VALUE - 1), 1);
 	}
 
 	/** No second-highest value exists. */

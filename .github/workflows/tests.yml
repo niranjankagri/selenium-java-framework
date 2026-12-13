@@ -1,7 +1,7 @@
 # Runs a stable subset of the lab on every push and pull request to main, and on demand:
 #   - group "java":  the 40 Java coding examples (no browser, fully deterministic)
 #   - group "smoke": the OrangeHRM smoke tests in headless Chrome
-# The full suite (148 tests) depends on two public practice sites and is meant to be run
+# The full suite (149 tests) depends on two public practice sites and is meant to be run
 # locally (see the README); it is not run here so a red badge always means a real problem.
 name: Tests
 
