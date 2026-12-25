@@ -1173,3 +1173,7 @@ The purpose is to demonstrate that I can:
 * Translate interview questions into working automation code
 
 > **Learn the concept. Explain the concept. Implement the concept.**
+
+## License
+
+[MIT](LICENSE)
