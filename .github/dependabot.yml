@@ -10,6 +10,11 @@ updates:
     groups:
       maven-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # Surefire 3.6+ runs TestNG differently: the tests pass, but the HTML report is no longer written
+      # (PR #6: "No files were found with the provided path: .../selenium-test-report.html")
+      - dependency-name: org.apache.maven.plugins:maven-surefire-plugin
+        versions: [">= 3.6.0"]
 
   - package-ecosystem: github-actions
     directory: "/"
